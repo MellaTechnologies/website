@@ -33,8 +33,6 @@ export const site = {
   colors: { paper: "#ffffff", ink: "#2c1c12", accent: "#b5461c" },
 } as const;
 
-export const appointmentHref = `mailto:${site.email}?subject=${encodeURIComponent("Appointment request")}`;
-
 /** Credibility figures shown in the stat strips. */
 export const stats = [
   { value: "100%", label: "Customer-first, every project" },

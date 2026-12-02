@@ -4,11 +4,13 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { caseStudies } from "@/lib/site";
+import { getDictionary } from "@/lib/dictionaries";
+import { localizePath, type Lang } from "@/lib/i18n";
 import { MoveButton } from "./move-button";
 
 /** Portfolio as image cards: name + industry at rest, description + CTA on hover. */
-export function PortfolioGrid() {
+export function PortfolioGrid({ lang }: { lang: Lang }) {
+  const { caseStudies, portfolio: t } = getDictionary(lang);
   const root = useRef<HTMLUListElement>(null);
 
   // Staggered scroll-reveal; hidden state set in JS only so no-JS/reduced-motion stays visible.
@@ -38,9 +40,9 @@ export function PortfolioGrid() {
             data-port-card
             className="port-card group relative aspect-[16/11] overflow-hidden rounded-[22px] border border-line"
           >
-            {"image" in c ? (
+            {c.image ? (
               <Image
-                src={(c as { image: string }).image}
+                src={c.image}
                 alt=""
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
@@ -60,8 +62,8 @@ export function PortfolioGrid() {
               <div className="port-reveal">
                 <div className="port-reveal-inner">
                   <p className="mt-2 max-w-md text-[14px] leading-relaxed text-onaccent/85">{c.solution}</p>
-                  <MoveButton href={`/portfolio/${c.slug}`} variant="overlay" size="sm" className="mt-3 text-sm">
-                    View project
+                  <MoveButton href={localizePath(lang, `/portfolio/${c.slug}`)} variant="overlay" size="sm" className="mt-3 text-sm">
+                    {t.viewProject}
                   </MoveButton>
                 </div>
               </div>

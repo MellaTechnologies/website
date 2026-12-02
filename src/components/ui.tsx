@@ -1,7 +1,8 @@
 import Image from "next/image";
 import { CalendarCheck } from "lucide-react";
 import { MoveButton } from "@/components/move-button";
-import { appointmentHref, stats } from "@/lib/site";
+import { appointmentHref, getDictionary } from "@/lib/dictionaries";
+import { localizePath, type Lang } from "@/lib/i18n";
 
 export const container = "mx-auto max-w-6xl px-5";
 export const card =
@@ -71,7 +72,8 @@ export function PageHero({
 }
 
 /** Credibility figures. */
-export function StatStrip() {
+export function StatStrip({ lang }: { lang: Lang }) {
+  const { stats } = getDictionary(lang);
   return (
     <section className="border-y border-line bg-sand py-5 sm:py-6">
       <dl className={`${container} grid grid-cols-2 gap-x-4 gap-y-3 text-center lg:grid-cols-4`}>
@@ -118,24 +120,19 @@ function Aurora() {
 }
 
 /** Closing call-to-action band, shared across pages. */
-export function CTASection({
-  title = "Ready to go from manual to digital?",
-  body = "Book a free consultation at your office or ours. We'll look at your paperwork and show you what going digital would look like — no obligation.",
-}: {
-  title?: string;
-  body?: string;
-}) {
+export function CTASection({ lang, title, body }: { lang: Lang; title?: string; body?: string }) {
+  const t = getDictionary(lang);
   return (
     <section className="relative overflow-hidden border-t border-line bg-[#fbeede] py-24">
       <Aurora />
       <div className={`${container} relative max-w-2xl text-center`} data-reveal>
-        <h2 className="font-display text-[clamp(30px,4.4vw,46px)] leading-tight">{title}</h2>
-        <p className="mt-4 text-lg text-muted">{body}</p>
+        <h2 className="font-display text-[clamp(30px,4.4vw,46px)] leading-tight">{title ?? t.cta.title}</h2>
+        <p className="mt-4 text-lg text-muted">{body ?? t.cta.body}</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <MoveButton href={appointmentHref} variant="primary" showArrow={false}>
-            <CalendarCheck className="size-[1.1em]" aria-hidden /> Make an appointment
+          <MoveButton href={appointmentHref(lang)} variant="primary" showArrow={false}>
+            <CalendarCheck className="size-[1.1em]" aria-hidden /> {t.appointment}
           </MoveButton>
-          <MoveButton href="/contact">Contact us</MoveButton>
+          <MoveButton href={localizePath(lang, "/contact")}>{t.cta.contact}</MoveButton>
         </div>
       </div>
     </section>

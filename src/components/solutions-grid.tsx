@@ -3,32 +3,13 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { getDictionary } from "@/lib/dictionaries";
+import type { Lang } from "@/lib/i18n";
+
 
 /** Mella's core services. Name shows at rest; the line reveals on hover. */
-const services = [
-  {
-    name: "Software Development",
-    body: "Custom systems built around how your business actually works — not off-the-shelf software you bend to fit.",
-  },
-  {
-    name: "Implementation",
-    body: "We set it up, move your existing records in, and get it running inside your real workflow.",
-  },
-  {
-    name: "Maintenance",
-    body: "We keep it running smoothly, fix issues quickly, and adapt the system as your needs change.",
-  },
-  {
-    name: "Training",
-    body: "Hands-on sessions until your team is confident — so nobody slips back to the notebook.",
-  },
-  {
-    name: "Technical Support",
-    body: "A local team you can call or visit whenever something needs attention.",
-  },
-];
-
-export function SolutionsGrid() {
+export function SolutionsGrid({ lang }: { lang: Lang }) {
+  const services = getDictionary(lang).coreServices;
   const root = useRef<HTMLUListElement>(null);
 
   // Staggered scroll-reveal; initial hidden state set in JS only so no-JS/reduced-motion stays visible.

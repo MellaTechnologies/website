@@ -12,12 +12,21 @@
   --color-onaccent: #fcf3e6; /* text on terracotta */
   --color-line: rgb(44 28 18 / 0.12);
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-caudex), Georgia, serif;
+  --font-sans: var(--font-inter), var(--font-ethiopic-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-caudex), var(--font-ethiopic-serif), Georgia, serif;
 }
 
 html {
   scroll-padding-top: 72px;
+}
+
+/* Amharic: Ethiopic script has no capitals, and wide letter-spacing breaks up the syllables,
+   so tone down the uppercase-eyebrow tracking and give tall glyphs a little more line height. */
+html:lang(am) [class*="tracking-["] {
+  letter-spacing: 0.02em;
+}
+html:lang(am) .font-display {
+  line-height: 1.25;
 }
 
 body {

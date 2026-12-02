@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { CalendarCheck } from "lucide-react";
 import { Orb } from "@/components/orb";
@@ -6,7 +7,12 @@ import { Preloader } from "@/components/preloader";
 import { WhyMella } from "@/components/why-mella";
 import { MoveButton } from "@/components/move-button";
 import { CTASection, SkyArt, StatStrip, container, Eyebrow, heroSky } from "@/components/ui";
-import { appointmentHref } from "@/lib/site";
+import { appointmentHref, getDictionary } from "@/lib/dictionaries";
+import { localizePath, pageAlternates, type Lang } from "@/lib/i18n";
+
+export function homeMetadata(lang: Lang): Metadata {
+  return { alternates: pageAlternates(lang, "/") };
+}
 
 /** Hero slot holding the glass object; the preloader animates its orb into this slot on load. */
 function HeroObject() {
@@ -17,13 +23,16 @@ function HeroObject() {
   );
 }
 
-const pillars = [
-  { num: "01", title: "Digitize", img: "/nat-digitize.png", body: "We replace the stock book, receipt pad and shared Excel file with simple tools built around how you work." },
-  { num: "02", title: "Train", img: "/nat-train.png", body: "We train your staff hands-on until they're confident — so nobody slips back to the notebook." },
-  { num: "03", title: "Support", img: "/nat-support.png", body: "A local team you can call or meet. We check in, fix issues fast, and grow the system with you." },
+const pillarMeta = [
+  { num: "01", img: "/nat-digitize.png" },
+  { num: "02", img: "/nat-train.png" },
+  { num: "03", img: "/nat-support.png" },
 ];
 
-export default function Home() {
+export function HomePage({ lang }: { lang: Lang }) {
+  const t = getDictionary(lang);
+  const pillars = t.home.pillars.map((p, i) => ({ ...p, ...pillarMeta[i] }));
+
   return (
     <>
       <Preloader />
@@ -41,17 +50,16 @@ export default function Home() {
               style={{ "--d": "0s" } as React.CSSProperties}
               className="font-display text-[clamp(40px,6.4vw,66px)] leading-[1.04]"
             >
-              Let&apos;s optimize your workflow
+              {t.home.heroTitle}
             </h1>
             <p style={{ "--d": "0.12s" } as React.CSSProperties} className="mt-5 max-w-xl text-lg text-muted">
-              We turn paper records, notebooks and spreadsheets into simple digital systems — so you spend more time on
-              your customers.
+              {t.home.heroLead}
             </p>
             <div style={{ "--d": "0.27s" } as React.CSSProperties} className="mt-9 flex flex-wrap gap-3">
-              <MoveButton href={appointmentHref} variant="primary" showArrow={false}>
-                <CalendarCheck className="size-[1.1em]" aria-hidden /> Make an appointment
+              <MoveButton href={appointmentHref(lang)} variant="primary" showArrow={false}>
+                <CalendarCheck className="size-[1.1em]" aria-hidden /> {t.appointment}
               </MoveButton>
-              <MoveButton href="/services">See what we digitize</MoveButton>
+              <MoveButton href={localizePath(lang, "/services")}>{t.home.seeWhat}</MoveButton>
             </div>
           </div>
 
@@ -59,14 +67,14 @@ export default function Home() {
         </div>
       </section>
 
-      <StatStrip />
+      <StatStrip lang={lang} />
 
       {/* What we do — numbered pillars */}
       <section aria-labelledby="pillars-title" className="py-20 sm:py-24">
         <div className={container}>
-          <Eyebrow>How we work</Eyebrow>
+          <Eyebrow>{t.home.pillarsEyebrow}</Eyebrow>
           <h2 id="pillars-title" className="max-w-2xl font-display text-[clamp(30px,4vw,44px)] leading-tight">
-            Anything done by hand can be done better digitally
+            {t.home.pillarsTitle}
           </h2>
           <div className="mt-12 grid items-start gap-5 md:grid-cols-3" data-reveal>
             {pillars.map(({ num, title, img, body }) => (
@@ -101,9 +109,9 @@ export default function Home() {
       {/* <StackedWork /> */}
 
       {/* Why Mella — full-screen stacking card with a cursor spotlight that reverses colours */}
-      <WhyMella />
+      <WhyMella lang={lang} />
 
-      <CTASection />
+      <CTASection lang={lang} />
     </main>
     </>
   );
