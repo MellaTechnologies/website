@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { CalendarCheck } from "lucide-react";
 import { Orb } from "@/components/orb";
@@ -6,8 +7,12 @@ import { Preloader } from "@/components/preloader";
 import { WhyMella } from "@/components/why-mella";
 import { MoveButton } from "@/components/move-button";
 import { CTASection, SkyArt, StatStrip, container, Eyebrow, heroSky } from "@/components/ui";
-import { appointmentHref } from "@/lib/site";
-import { T, type Dict } from "@/lib/i18n";
+import { appointmentHref, getDictionary } from "@/lib/dictionaries";
+import { localizePath, pageAlternates, type Lang } from "@/lib/i18n";
+
+export function homeMetadata(lang: Lang): Metadata {
+  return { alternates: pageAlternates(lang, "/") };
+}
 
 /** Hero slot holding the glass object; the preloader animates its orb into this slot on load. */
 function HeroObject() {
@@ -18,37 +23,16 @@ function HeroObject() {
   );
 }
 
-const pillars: { num: string; title: Dict; img: string; body: Dict }[] = [
-  {
-    num: "01",
-    title: { en: "Digitize", am: "ዲጂታል ማድረግ" },
-    img: "/nat-digitize.png",
-    body: {
-      en: "We replace the stock book, receipt pad and shared Excel file with simple tools built around how you work.",
-      am: "የዕቃ መዝገብን፣ የደረሰኝ ደብተርንና የጋራ የኤክሴል ፋይልን በሥራ ዘይቤዎ ዙሪያ በተገነቡ ቀላል ሶፍትዌሮች እንተካለን።",
-    },
-  },
-  {
-    num: "02",
-    title: { en: "Train", am: "ማሠልጠን" },
-    img: "/nat-train.png",
-    body: {
-      en: "We train your staff hands-on until they're confident — so nobody slips back to the notebook.",
-      am: "ሠራተኞችዎ እስኪተማመኑ ድረስ በተግባር እናሠለጥናለን — ማንም ወደ ደብተሩ አይመለስም።",
-    },
-  },
-  {
-    num: "03",
-    title: { en: "Support", am: "ድጋፍ" },
-    img: "/nat-support.png",
-    body: {
-      en: "A local team you can call or meet. We check in, fix issues fast, and grow the system with you.",
-      am: "የሚደውሉለት እና በአቅራቢያዋ የሚገኝ። እንከታተላለን፣ ችግሮችን በፍጥነት እናስተካክላለን፣ ሥርዓቱንም ከእርስዎ ጋር እናሳድጋለን።",
-    },
-  },
+const pillarMeta = [
+  { num: "01", img: "/nat-digitize.png" },
+  { num: "02", img: "/nat-train.png" },
+  { num: "03", img: "/nat-support.png" },
 ];
 
-export default function Home() {
+export function HomePage({ lang }: { lang: Lang }) {
+  const t = getDictionary(lang);
+  const pillars = t.home.pillars.map((p, i) => ({ ...p, ...pillarMeta[i] }));
+
   return (
     <>
       <Preloader />
@@ -66,21 +50,16 @@ export default function Home() {
               style={{ "--d": "0s" } as React.CSSProperties}
               className="font-display text-[clamp(40px,6.4vw,66px)] leading-[1.04]"
             >
-              <T en="Let's optimize your workflow" am="የሥራ ፍሰትዎን እናሻሽል" />
+              {t.home.heroTitle}
             </h1>
             <p style={{ "--d": "0.12s" } as React.CSSProperties} className="mt-5 max-w-xl text-lg text-muted">
-              <T
-                en="We turn paper records, notebooks and spreadsheets into simple digital systems — so you spend more time on your customers."
-                am="የወረቀት መዝገቦችን፣ ደብተሮችንና ስፕረድሺቶችን ወደ ቀላል ዲጂታል ሥርዓቶች እንቀይራለን — ስለሆነም ለደንበኞችዎ የበለጠ ጊዜ ይሰጣሉ።"
-              />
+              {t.home.heroLead}
             </p>
             <div style={{ "--d": "0.27s" } as React.CSSProperties} className="mt-9 flex flex-wrap gap-3">
-              <MoveButton href={appointmentHref} variant="primary" showArrow={false}>
-                <CalendarCheck className="size-[1.1em]" aria-hidden /> <T en="Make an appointment" am="ቀጠሮ ይያዙ" />
+              <MoveButton href={appointmentHref(lang)} variant="primary" showArrow={false}>
+                <CalendarCheck className="size-[1.1em]" aria-hidden /> {t.appointment}
               </MoveButton>
-              <MoveButton href="/services">
-                <T en="See what we digitize" am="ምን ዲጂታል እንደምናደርግ ይመልከቱ" />
-              </MoveButton>
+              <MoveButton href={localizePath(lang, "/services")}>{t.home.seeWhat}</MoveButton>
             </div>
           </div>
 
@@ -88,16 +67,14 @@ export default function Home() {
         </div>
       </section>
 
-      <StatStrip />
+      <StatStrip lang={lang} />
 
       {/* What we do — numbered pillars */}
       <section aria-labelledby="pillars-title" className="py-20 sm:py-24">
         <div className={container}>
-          <Eyebrow>
-            <T en="How we work" am="እንዴት እንደምንሠራ" />
-          </Eyebrow>
+          <Eyebrow>{t.home.pillarsEyebrow}</Eyebrow>
           <h2 id="pillars-title" className="max-w-2xl font-display text-[clamp(30px,4vw,44px)] leading-tight">
-            <T en="Anything done by hand can be done better digitally" am="በእጅ የሚሠራ ማንኛውም ነገር በዲጂታል በተሻለ ሊሠራ ይችላል" />
+            {t.home.pillarsTitle}
           </h2>
           <div className="mt-12 grid items-start gap-5 md:grid-cols-3" data-reveal>
             {pillars.map(({ num, title, img, body }) => (
@@ -116,14 +93,10 @@ export default function Home() {
 
                 <div className="p-6">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-xl font-semibold">
-                      <T en={title.en} am={title.am} />
-                    </h3>
+                    <h3 className="text-xl font-semibold">{title}</h3>
                     <span className="font-display text-2xl text-accent/30">{num}</span>
                   </div>
-                  <p className="mt-2 leading-relaxed text-muted">
-                    <T en={body.en} am={body.am} />
-                  </p>
+                  <p className="mt-2 leading-relaxed text-muted">{body}</p>
                 </div>
               </div>
             ))}
@@ -136,9 +109,9 @@ export default function Home() {
       {/* <StackedWork /> */}
 
       {/* Why Mella — full-screen stacking card with a cursor spotlight that reverses colours */}
-      <WhyMella />
+      <WhyMella lang={lang} />
 
-      <CTASection />
+      <CTASection lang={lang} />
     </main>
     </>
   );
