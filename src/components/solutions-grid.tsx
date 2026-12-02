@@ -3,13 +3,48 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { getDictionary } from "@/lib/dictionaries";
-import type { Lang } from "@/lib/i18n";
-
+import { T, type Dict } from "@/lib/i18n";
 
 /** Mella's core services. Name shows at rest; the line reveals on hover. */
-export function SolutionsGrid({ lang }: { lang: Lang }) {
-  const services = getDictionary(lang).coreServices;
+const services: { name: Dict; body: Dict }[] = [
+  {
+    name: { en: "Software Development", am: "የሶፍትዌር ልማት" },
+    body: {
+      en: "Custom systems built around how your business actually works — not off-the-shelf software you bend to fit.",
+      am: "ንግድዎ በትክክል በሚሠራበት ዘይቤ ዙሪያ የተገነቡ ለሥራዎ የሚመጥኑ ሶፍትዌሮች እንሰራለን።",
+    },
+  },
+  {
+    name: { en: "Implementation", am: "ተግባራዊ ማድረግ" },
+    body: {
+      en: "We set it up, move your existing records in, and get it running inside your real workflow.",
+      am: "እናዘጋጀዋለን፣ ያሉዎትን መዝገቦች እናስገባለን፣ በእውነተኛ የሥራ ፍሰትዎ ውስጥም እናስኬደዋለን።",
+    },
+  },
+  {
+    name: { en: "Maintenance", am: "ጥገና" },
+    body: {
+      en: "We keep it running smoothly, fix issues quickly, and adapt the system as your needs change.",
+      am: "በተቀላጠፈ ሁኔታ እንዲሠራ እናደርጋለን፣ ችግሮችን በፍጥነት እናስተካክላለን፣ ፍላጎትዎ ሲቀየርም ሥርዓቱን እናስማማለን።",
+    },
+  },
+  {
+    name: { en: "Training", am: "ስልጠና" },
+    body: {
+      en: "Hands-on sessions until your team is confident — so nobody slips back to the notebook.",
+      am: "ቡድንዎ እስኪተማመን ድረስ እናሰለጥናለን። ማንም ወደ ወረቀት አይመለስም!",
+    },
+  },
+  {
+    name: { en: "Technical Support", am: "ቴክኒካል ድጋፍ" },
+    body: {
+      en: "A local team you can call or visit whenever something needs attention.",
+      am: "እርዳታ ባስፈለጎት ጊዜ የሚደውሉለት እና በአቅራቢያው የሚያገኙት ሃገር በቀል ቡድን።",
+    },
+  },
+];
+
+export function SolutionsGrid() {
   const root = useRef<HTMLUListElement>(null);
 
   // Staggered scroll-reveal; initial hidden state set in JS only so no-JS/reduced-motion stays visible.
@@ -36,14 +71,16 @@ export function SolutionsGrid({ lang }: { lang: Lang }) {
     <ul ref={root} className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {services.map((s, i) => (
         <li
-          key={s.name}
+          key={s.name.en}
           data-svc-card
           className="svc-card group relative flex min-h-[20rem] flex-col overflow-hidden rounded-[22px] border border-line p-7"
         >
           <span className="svc-num font-display text-2xl">{String(i + 1).padStart(2, "0")}</span>
-          <p className="svc-desc mt-4 max-w-[26ch] text-[15px] leading-relaxed">{s.body}</p>
+          <p className="svc-desc mt-4 max-w-[26ch] text-[15px] leading-relaxed">
+            <T en={s.body.en} am={s.body.am} />
+          </p>
           <h3 className="svc-name mt-auto font-display text-[clamp(22px,2.4vw,30px)] leading-tight">
-            {s.name}
+            <T en={s.name.en} am={s.name.am} />
           </h3>
         </li>
       ))}
