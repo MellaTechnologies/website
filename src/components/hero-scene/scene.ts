@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { gsap } from "gsap";
 import { MeshSurfaceSampler } from "three/examples/jsm/math/MeshSurfaceSampler.js";
-import { createWake, type Wake } from "./wake";
+import { createWake, postFrag, type Wake } from "./wake";
 
 /**
  * Home hero world: a sunset seen from above a sea of clouds (sky dome with sun, rays and cirrus;
@@ -319,69 +319,6 @@ void main(){
 }`;
 
 // Post: emotion-agency's FluidEffect (distort, chromatic aberration, dye, ASCII) + vignette, grain, fade.
-const postFrag = /* glsl */ `
-precision highp float;
-uniform sampler2D inputBuffer; uniform sampler2D tFluid;
-uniform vec3 uColor; uniform float uDistort, uIntensity, uBlend, uChromaticAberration, uAsciiIntensity, uFluidActive;
-uniform vec2 uResolution; uniform float uFade, uTime; uniform vec3 uPaper;
-varying vec2 vUv;
-float asciiChar(float brightness, vec2 cellUv){
-  float level = floor(brightness * 6.);
-  if (level < 1.) return 0.;
-  if (level < 2.) return smoothstep(.15, .05, length(cellUv - vec2(.5, .25)));
-  if (level < 3.) return max(smoothstep(.15, .05, length(cellUv - vec2(.5, .3))), smoothstep(.15, .05, length(cellUv - vec2(.5, .7))));
-  if (level < 4.) {
-    float h = smoothstep(.18, .08, abs(cellUv.y - .5)) * smoothstep(.45, .15, abs(cellUv.x - .5));
-    float v = smoothstep(.18, .08, abs(cellUv.x - .5)) * smoothstep(.45, .15, abs(cellUv.y - .5));
-    return max(h, v);
-  }
-  if (level < 5.) {
-    float h1 = smoothstep(.12, .04, abs(cellUv.y - .35)), h2 = smoothstep(.12, .04, abs(cellUv.y - .65));
-    float v1 = smoothstep(.12, .04, abs(cellUv.x - .35)), v2 = smoothstep(.12, .04, abs(cellUv.x - .65));
-    return max(max(h1, h2), max(v1, v2));
-  }
-  return smoothstep(.48, .38, length(cellUv - .5)) * smoothstep(.18, .28, length(cellUv - vec2(.55)));
-}
-vec4 sampleChromatic(vec2 uv, vec2 dir, float amount){
-  float r = texture2D(inputBuffer, uv + dir * amount).r;
-  vec4 center = texture2D(inputBuffer, uv);
-  float b = texture2D(inputBuffer, uv - dir * amount).b;
-  return vec4(r, center.g, b, center.a);
-}
-float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-void main(){
-  vec2 uv = vUv;
-  vec4 finalColor;
-  if (uFluidActive < .5) finalColor = texture2D(inputBuffer, uv);
-  else {
-    vec3 fluidColor = texture2D(tFluid, uv).rgb;
-    float fluidLen = length(fluidColor);
-    vec2 distortedUv = uv - fluidColor.rg * uDistort * .001;
-    vec2 caDir = normalize(fluidColor.rg + vec2(.001));
-    float caAmount = fluidLen * uChromaticAberration * .0008;
-    vec4 texColor = caAmount > .0001 ? sampleChromatic(distortedUv, caDir, caAmount) : texture2D(inputBuffer, distortedUv);
-    float intensity = fluidLen * uIntensity * .0001;
-    vec3 dyeColor = uColor * fluidLen;
-    float presence = min(fluidLen, 1.);
-    finalColor = mix(texColor, vec4(dyeColor, 1.), uBlend * .01 * presence);
-    finalColor.rgb += dyeColor * intensity;
-    if (uAsciiIntensity > 0. && fluidLen > .01) {
-      float cellSize = 8.;
-      vec2 pixelCoord = distortedUv * uResolution;
-      vec2 cellIndex = floor(pixelCoord / cellSize);
-      vec2 cellUv = fract(pixelCoord / cellSize);
-      vec4 cellColor = texture2D(inputBuffer, (cellIndex + .5) * cellSize / uResolution);
-      float charValue = asciiChar(dot(cellColor.rgb, vec3(.299, .587, .114)), cellUv);
-      vec3 asciiColor = mix(finalColor.rgb, vec3(1.), charValue * .3);
-      finalColor = mix(finalColor, vec4(asciiColor, finalColor.a), clamp(fluidLen * uAsciiIntensity * .04, 0., .5));
-    }
-  }
-  vec3 col = finalColor.rgb;
-  col *= mix(1., smoothstep(1.25, .35, length((uv - .5) * vec2(1.25, 1.))), .22);
-  col += (hash(uv * uResolution + fract(uTime) * 91.) - .5) * .022;
-  gl_FragColor = vec4(mix(col, uPaper, uFade * smoothstep(.42, 0., uv.y)), 1.);
-}`;
-
 // ---------- particle shapes ----------
 function mulberry32(a: number) {
   return () => {

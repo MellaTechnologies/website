@@ -18,7 +18,7 @@ export type Lake = {
   destroy(): void;
 };
 
-const FRAG = /* glsl */ `#version 300 es
+export const FRAG = /* glsl */ `#version 300 es
 precision highp float;
 out vec4 o;
 uniform vec2 uRes;
@@ -157,7 +157,7 @@ void main(){
 const VERT = `#version 300 es
 void main(){ vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); gl_Position = vec4(p * 2. - 1., 0., 1.); }`;
 
-type Key = {
+export type Key = {
   yaw: number; // where you look (rad, 0 = across the lake)
   pitch: number;
   sun: [number, number]; // azimuth relative to the view, elevation (rad)
@@ -167,7 +167,7 @@ type Key = {
 };
 
 // one view per chapter; the scroll position blends between them
-const KEYS: Key[] = [
+export const KEYS: Key[] = [
   // morning: soft light, mist on the water
   { yaw: 0, pitch: 0.03, sun: [-0.62, 0.3], zen: "#a9c6dd", hor: "#f4e8da", sunCol: "#f0d3b0", haze: "#e9e6e1", far: "#93a4b8", mid: "#71879a", near: "#3d5a50", water: "#8eaab6", mist: 0.85, cloud: 0.35, snow: 1 },
   // midday: clear and blue, sun high above
@@ -178,7 +178,7 @@ const KEYS: Key[] = [
   { yaw: 1.45, pitch: 0, sun: [-0.22, 0.035], zen: "#4c4b7c", hor: "#ff9b5c", sunCol: "#ffae63", haze: "#efa17d", far: "#6a4e6c", mid: "#47354f", near: "#261d30", water: "#6c4d69", mist: 0.3, cloud: 0.7, snow: 1 },
 ];
 const VEC = ["zen", "hor", "sunCol", "haze", "far", "mid", "near", "water"] as const;
-const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+export const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const PAPER = rgb("#ffffff");
 

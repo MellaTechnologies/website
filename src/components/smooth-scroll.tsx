@@ -70,7 +70,7 @@ export function SmoothScroll() {
       // aria-hidden duplicates), and nested matches so a <p> inside an <li> moves once, with its parent.
       const TEXT = "h4,h5,h6,p,li,blockquote,dt,dd,figcaption";
       const SKIP =
-        "header,footer,[data-hero-scene],[data-about-hero],[data-svcx],[data-intro],[data-enter],[data-reveal],[data-hscroll],[data-svc-card],[data-port-card],[data-rise],[data-stack-item],[aria-hidden='true']";
+        "header,footer,[data-hero-scene],[data-about-hero],[data-contact],[data-svcx],[data-intro],[data-enter],[data-reveal],[data-hscroll],[data-svc-card],[data-port-card],[data-rise],[data-stack-item],[aria-hidden='true']";
       const texts = gsap.utils
         .toArray<HTMLElement>(TEXT)
         .filter((el) => !el.closest(SKIP) && !el.parentElement?.closest(TEXT));

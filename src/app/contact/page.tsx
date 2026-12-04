@@ -1,74 +1,58 @@
 import type { Metadata } from "next";
-import { CalendarCheck, Mail, Phone } from "lucide-react";
-import { appointmentHref, site } from "@/lib/site";
-import { PageHero, card, container } from "@/components/ui";
-import { MoveButton } from "@/components/move-button";
+import { Mail, Phone } from "lucide-react";
+import { site } from "@/lib/site";
+import { ContactScene } from "@/components/contact-scene/contact-scene";
 import { T } from "@/lib/i18n";
 
 export const metadata: Metadata = {
   title: "Contact",
   description:
-    "Get in touch with Mella Technologies. Call or email us, or book a free on-site consultation to see what going digital would look like for your business.",
+    "Get in touch with Mella Technologies. Call or email us — we're happy to answer questions and show you what going digital would look like for your business.",
   alternates: { canonical: "/contact" },
 };
 
 export default function Contact() {
   return (
     <main>
-      <PageHero
-        eyebrow={<T en="Contact" am="ያግኙን" />}
-        title={<T en="Let's talk about your business" am="ስለ ስራዎ እንነጋገር" />}
-        lead={
-          <T
-            en="Call or email us with a question, or book a free consultation at your office or ours. We'll look at your paperwork and show you what going digital would look like — no obligation."
-            am="ጥያቄ ካለዎት ይደውሉልን ወይም ኢሜይል ይላኩልን። የወረቀት ሥራዎን እንመለከታለን፣ ዲጂታል መሆን ምን እንደሚመስል እናሳይዎታለን።"
-          />
-        }
-      />
+      {/* A lake at sunset, mountains all round; the headline sits left, the ways to reach us top-right. */}
+      <section className="pc-stage relative min-h-[100svh] overflow-hidden text-[#fff6ea]" data-contact>
+        <ContactScene />
 
-      {/* Contact cards */}
-      <section className="py-16 sm:py-20">
-        <div className={`${container} grid gap-5 md:grid-cols-3`} data-reveal>
-          <div className={`${card} text-center`}>
-            <Phone className="mx-auto mb-4 size-7 text-accent" strokeWidth={1.6} aria-hidden />
-            <h2 className="text-lg font-semibold">
-              <T en="Call us" am="ይደውሉልን" />
-            </h2>
-            <p className="mt-1 mb-5 text-muted">
-              <T en="We're happy to answer questions." am="ጥያቄዎችን ለመመለስ ደስተኞች ነን።" />
-            </p>
-            <div className="flex flex-col items-center gap-2">
-              {site.phones.map((p) => (
-                <MoveButton key={p.tel} href={`tel:${p.tel}`} showArrow={false}>
-                  {p.display}
-                </MoveButton>
-              ))}
-            </div>
+        {/* Contacts — right, on the lake below the horizon (the dark reflection keeps them legible) */}
+        <div className="pc-contacts absolute right-[6vw] top-[56vh] flex flex-col items-end gap-5 text-right" data-enter>
+          
+          <div className="flex flex-col items-end gap-2.5">
+            {site.phones.map((p) => (
+              <a
+                key={p.tel}
+                href={`tel:${p.tel}`}
+                className="pc-link group inline-flex items-center gap-2.5 text-lg font-medium sm:text-xl"
+              >
+                <Phone className="size-[0.95em] text-[#ffcf8a]" strokeWidth={1.8} aria-hidden />
+                <span className="pc-underline">{p.display}</span>
+              </a>
+            ))}
           </div>
-          <div className={`${card} text-center`}>
-            <Mail className="mx-auto mb-4 size-7 text-accent" strokeWidth={1.6} aria-hidden />
-            <h2 className="text-lg font-semibold">
-              <T en="Email us" am="ኢሜይል ይላኩልን" />
-            </h2>
-            <p className="mt-1 mb-5 text-muted">
-              <T en="Tell us what you'd like to digitize." am="ምን ዲጂታል ማድረግ እንደሚፈልጉ ይንገሩን።" />
-            </p>
-            <MoveButton href={`mailto:${site.email}`} showArrow={false}>
-              {site.email}
-            </MoveButton>
-          </div>
-          <div className="rounded-2xl border border-accent/25 bg-surface p-6 text-center shadow-[0_14px_34px_rgb(44_28_18/0.08)]">
-            <CalendarCheck className="mx-auto mb-4 size-7 text-accent" strokeWidth={1.6} aria-hidden />
-            <h2 className="text-lg font-semibold">
-              <T en="Book a visit" am=" ቀጠሮ ይያዙ" />
-            </h2>
-            <p className="mt-1 mb-5 text-muted">
-              <T en="A free on-site consultation." am="ነፃ ምክክር።" />
-            </p>
-            <MoveButton href={appointmentHref} variant="primary" showArrow={false}>
-              <CalendarCheck className="size-[1.1em]" aria-hidden /> <T en="Make an appointment" am="ቀጠሮ ይያዙ" />
-            </MoveButton>
-          </div>
+          <a
+            href={`mailto:${site.email}`}
+            className="pc-link group mt-1 inline-flex items-center gap-2.5 text-lg font-medium sm:text-xl"
+          >
+            <Mail className="size-[0.95em] text-[#ffcf8a]" strokeWidth={1.8} aria-hidden />
+            <span className="pc-underline">{site.email}</span>
+          </a>
+        </div>
+
+        {/* Headline — left */}
+        <div className="pc-headline absolute left-[6vw] top-1/2 max-w-[48vw] -translate-y-1/2">
+          <h1 className="font-display text-[clamp(44px,9vw,120px)] leading-[0.92]" data-drum>
+            <T en="Let's chat" am="እናውራ" />
+          </h1>
+          <p className="mt-5 max-w-sm text-[clamp(15px,1.4vw,19px)] leading-relaxed text-[#ffe9d2]" data-contact-sub>
+            <T
+              en="Pull up a seat. Call or email and we'll help you turn manual work into something digital."
+              am="ይቀመጡ። ይደውሉ ወይም ኢሜይል ይላኩልን፤ የእጅ ሥራዎን ወደ ዲጂታል ለመቀየር እናግዝዎታለን።"
+            />
+          </p>
         </div>
       </section>
     </main>

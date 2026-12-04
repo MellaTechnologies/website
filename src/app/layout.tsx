@@ -11,6 +11,8 @@ import { langBootScript } from "@/lib/i18n";
 
 // headings wait for their letter rise (globals.css [data-rise-js]); not under reduced motion
 const riseBootScript = `if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.setAttribute("data-rise-js","")`;
+// a reload skips the home splash (preloader.tsx); set before paint so it never flashes
+const reloadBootScript = `try{if(performance.getEntriesByType("navigation")[0].type==="reload")document.documentElement.setAttribute("data-reload","")}catch(e){}`;
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
@@ -115,6 +117,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <script dangerouslySetInnerHTML={{ __html: langBootScript }} />
         <script dangerouslySetInnerHTML={{ __html: riseBootScript }} />
+        <script dangerouslySetInnerHTML={{ __html: reloadBootScript }} />
       </head>
       <body className="font-sans leading-relaxed">
         <SmoothScroll />

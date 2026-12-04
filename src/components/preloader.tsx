@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { createSplashReveal } from "./splash-reveal";
 
-// Plays once per full page load (not on in-app navigation).
+// Plays once per fresh visit: not on in-app navigation, nor on a reload (html[data-reload], layout.tsx).
 let hasPlayed = false;
 
 // "Page uncovered" signal for entrance animations (HeroIntro) that must wait for the splash.
@@ -39,7 +39,8 @@ export function Preloader() {
   const numRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    if (hasPlayed) {
+    if (hasPlayed || document.documentElement.hasAttribute("data-reload")) {
+      hasPlayed = true; // a reload's splash stays in the DOM, hidden by CSS
       reveal();
       return;
     }
