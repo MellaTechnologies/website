@@ -43,33 +43,73 @@ html[data-lang="am"] [data-lang-text="en"] {
   display: none;
 }
 
-/* EN / አማ segmented switch */
-.lang-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
+/* Morphing switch (EN / አማ). The highlight is a clip-path whose left/right insets are two
+   registered properties with different timings: the edge toward the new side leads, the
+   other follows, so it stretches across and settles. Transitions, so a rapid double-click
+   just retargets. The lang switch also reads <html data-lang> so it is right before hydration. */
+@property --ms-l {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+@property --ms-r {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 50%;
+}
+.morph-switch {
+  display: inline-grid;
+  height: 32px;
+  border-radius: 999px;
+  background: rgb(252 243 230 / 0.16);
+  color: var(--color-onaccent);
   font-size: 13px;
   font-weight: 600;
-  color: var(--color-muted);
+  cursor: pointer;
   user-select: none;
 }
-.lang-toggle button {
-  padding: 2px 4px;
-  color: inherit;
-  opacity: 0.5;
-  transition: opacity 0.15s ease, color 0.15s ease;
-  cursor: pointer;
+.morph-switch:focus-visible {
+  outline: 2px solid var(--color-onaccent);
+  outline-offset: 2px;
 }
-.lang-toggle button:hover {
-  opacity: 0.8;
+.morph-switch__labels {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  text-align: center;
 }
-.lang-toggle__sep {
-  opacity: 0.3;
+.morph-switch__labels > span {
+  padding: 0 11px;
 }
-html[data-lang="am"] .lang-toggle [data-lang-btn="am"],
-html[data-lang="en"] .lang-toggle [data-lang-btn="en"] {
-  opacity: 1;
+.morph-switch > .morph-switch__labels:first-child {
+  opacity: 0.75;
+}
+.morph-switch__thumb {
+  --ms-l: 0%;
+  --ms-r: 50%;
+  background: var(--color-onaccent);
   color: var(--color-accent);
+  clip-path: inset(3px calc(var(--ms-r) + 3px) 3px calc(var(--ms-l) + 3px) round 999px);
+  /* heading left: left edge leads, right edge follows */
+  transition: --ms-l 0.28s cubic-bezier(0.23, 1, 0.32, 1),
+    --ms-r 0.34s cubic-bezier(0.23, 1, 0.32, 1) 0.06s;
+}
+.morph-switch[data-state="checked"] .morph-switch__thumb,
+html[data-lang="am"] .lang-switch .morph-switch__thumb {
+  --ms-l: 50%;
+  --ms-r: 0%;
+  /* heading right: right edge leads, left edge follows */
+  transition: --ms-r 0.28s cubic-bezier(0.23, 1, 0.32, 1),
+    --ms-l 0.34s cubic-bezier(0.23, 1, 0.32, 1) 0.06s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .morph-switch__thumb,
+  .morph-switch[data-state="checked"] .morph-switch__thumb,
+  html[data-lang="am"] .lang-switch .morph-switch__thumb {
+    transition-duration: 0.01s;
+    transition-delay: 0s;
+  }
 }
 
 /* Lenis smooth scroll — required base styles. */
@@ -106,26 +146,161 @@ html.lenis body {
    below to pointer devices so a touch tap doesn't fire and stick them. Durations kept
    under the ~300ms UI budget; grid-template-rows reveals are the accordion exception. */
 
-/* "How we work" cards. */
-.howcard {
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+/* "How we work" — pinned horizontal strip (see how-we-work.tsx). Phones: stacked columns.
+   >=768px: intro panel + tall columns in a row; JS pins it and scrubs the row 1:1 with scroll,
+   without JS it is a native horizontal scroller. Proportions follow a 1440px reference:
+   intro 926px, columns 450px, 120px inset, 306px numerals. Hover timings are the reference's. */
+.hww {
+  --hww-ease: cubic-bezier(0.215, 0.61, 0.355, 1);
+  position: relative;
+  background: var(--color-paper);
 }
-/* Text-only at rest; the illustration expands in above the text on hover. */
-.howcard-reveal {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.3s ease;
+.hww-intro {
+  padding: 96px 20px 48px;
 }
-.howcard-reveal > div {
-  min-height: 0;
+.hww-title {
+  max-width: 18ch;
+  font-family: var(--font-display);
+  font-size: clamp(34px, 8vw, 48px);
+  line-height: 1.15;
+}
+.hww-desc {
+  margin-top: 28px;
+  max-width: 34ch;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--color-muted);
+}
+.hww-item {
+  position: relative;
+  display: block;
+  height: 100%;
   overflow: hidden;
+  border-top: 1px solid var(--color-line);
+  outline: none;
 }
-.howcard-img {
-  transform: scale(1.04);
-  transition: transform 0.45s ease;
+.hww-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 78svh;
+  padding: 24px 20px 28px;
+}
+.hww-count {
+  font-family: var(--font-display);
+  font-size: 44vw;
+  line-height: 0.9;
+}
+.hww-name {
+  margin: auto 0;
+  padding: 24px 0;
+  font-family: var(--font-display);
+  font-size: clamp(32px, 8vw, 48px);
+  line-height: 1.2;
+}
+.hww-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+.hww-text {
+  max-width: 30ch;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--color-muted);
+}
+.hww-count,
+.hww-name,
+.hww-text {
+  transition: color 0.6s var(--hww-ease);
+}
+/* Hover layer: image + warm scrim (the images are pale skies; cream text needs contrast). */
+.hww-bg {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.4s var(--hww-ease);
+}
+.hww-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(44 28 18 / 0.32), rgb(44 28 18 / 0.62));
+}
+.hww-img {
+  object-fit: cover;
+  transition: transform 0.4s var(--hww-ease);
 }
 
-/* Core services cards — flip to the brand terracotta and reveal the detail line. */
+@media (min-width: 48rem) {
+  .hww {
+    height: 100vh;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .hww[data-pinned] {
+    overflow: hidden;
+  }
+  .hww-track {
+    display: flex;
+    width: max-content;
+    height: 100%;
+  }
+  .hww-intro {
+    flex: none;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    width: 64.3vw;
+    height: 100%;
+    padding: 92px 0 32px 8.33vw;
+  }
+  .hww-title {
+    max-width: 56vw;
+    font-size: 3.6vw;
+  }
+  .hww-aside {
+    align-self: end;
+    width: 23.5vw;
+    margin-left: 32.5vw;
+  }
+  .hww-desc {
+    margin-top: 0;
+    max-width: none;
+    font-size: max(15px, 1.04vw);
+  }
+  .hww-list {
+    display: flex;
+    height: 100%;
+  }
+  .hww-col {
+    flex: none;
+    width: 31.25vw;
+    height: 100%;
+  }
+  .hww-item {
+    border-top: 0;
+    border-left: 1px solid var(--color-line);
+  }
+  .hww-inner {
+    min-height: 0;
+    padding: 92px 2.08vw 32px;
+  }
+  .hww-count {
+    font-size: 21.25vw;
+  }
+  .hww-name {
+    padding: 0;
+    font-size: 3.33vw;
+  }
+  .hww-text {
+    max-width: 18.3vw;
+    font-size: max(15px, 1.04vw);
+  }
+}
+
+/* Core services cards — details always shown; hover flips the card to the brand terracotta. */
 .svc-card {
   background: var(--color-sand);
   color: var(--color-ink);
@@ -135,11 +310,6 @@ html.lenis body {
 .svc-num {
   color: var(--color-accent);
   transition: color 0.26s ease, opacity 0.26s ease;
-}
-.svc-desc {
-  opacity: 0;
-  transform: translateY(-6px);
-  transition: opacity 0.26s ease, transform 0.26s ease;
 }
 
 /* Portfolio image cards — lift + zoom, reveal the description and CTA. */
@@ -183,15 +353,23 @@ html.lenis body {
 
 /* Card hover reveals — plain :hover. This browser mishandles the @media (hover)/(pointer)
    queries, which silently disabled these; on touch a tap reveals and holds, acceptable here. */
-.howcard:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 18px 40px rgb(44 28 18 / 0.14);
+/* Asymmetric like the reference: slow in (1.2s fade, 0.6s zoom), quick out (0.4s). */
+.hww-item:is(:hover, :focus-visible) .hww-bg {
+  opacity: 1;
+  transition-duration: 1.2s;
 }
-.howcard:hover .howcard-reveal {
-  grid-template-rows: 1fr;
+.hww-item:is(:hover, :focus-visible) .hww-img {
+  transform: scale(1.21);
+  transition-duration: 0.6s;
 }
-.howcard:hover .howcard-img {
-  transform: scale(1);
+.hww-item:is(:hover, :focus-visible) :is(.hww-count, .hww-name, .hww-text) {
+  color: var(--color-onaccent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hww-img,
+  .hww-item:is(:hover, :focus-visible) .hww-img {
+    transform: none;
+  }
 }
 .svc-card:hover {
   background: var(--color-accent);
@@ -203,10 +381,6 @@ html.lenis body {
 .svc-card:hover .svc-num {
   color: var(--color-onaccent);
   opacity: 0.72;
-}
-.svc-card:hover .svc-desc {
-  opacity: 1;
-  transform: translateY(0);
 }
 .port-card:hover {
   transform: translateY(-4px);
@@ -268,15 +442,194 @@ html.lenis body {
   transform: translateY(0) scale(0.98);
 }
 
-/* Mobile nav menu — animate its entrance, dropping in from under the menu button. */
-.mobile-menu {
-  transform-origin: top;
-  transition: opacity 200ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+/* Morphing nav — the panel is always laid out at full size; when closed, clip-path cuts it
+   down to exactly the pill's footprint (hidden under the pill). Opening is one clip-path
+   transition — no width/height animation — and the pill above it never moves.
+   Mobile: compact pill hugging the right edge. Desktop: centred, pill spans the panel. */
+.nav-anchor {
+  --pad: 12px;
+  --pill-h: 44px;
+  --nav-w: min(320px, calc(100vw - 2rem));
+  --pill-w: 186px;
+  --pill-l: calc(var(--nav-w) - var(--pill-w) - var(--pad));
+  position: relative;
+  width: var(--pill-w);
+  height: var(--pill-h);
 }
-@starting-style {
-  .mobile-menu {
+@media (min-width: 48rem) {
+  .nav-anchor {
+    --nav-w: 320px;
+    --pill-w: calc(var(--nav-w) - 2 * var(--pad));
+    --pill-l: var(--pad);
+  }
+}
+
+.nav-panel {
+  position: absolute;
+  top: calc(-1 * var(--pad));
+  left: calc(-1 * var(--pill-l));
+  width: var(--nav-w);
+  max-height: calc(100dvh - 0.5rem);
+  overflow-y: auto;
+  padding: calc(var(--pad) + var(--pill-h) + 24px) 24px 24px;
+  background: var(--color-sand);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  clip-path: inset(
+    var(--pad) calc(var(--nav-w) - var(--pill-l) - var(--pill-w)) calc(100% - var(--pad) - var(--pill-h))
+      var(--pill-l) round calc(var(--pill-h) / 2)
+  );
+  /* close: strong ease-in-out, a touch quicker than the open */
+  transition: clip-path 0.4s cubic-bezier(0.77, 0, 0.175, 1);
+}
+.nav-anchor[data-open="true"] .nav-panel {
+  clip-path: inset(0 round 28px);
+  /* open: iOS drawer curve — fast start, long soft settle */
+  transition: clip-path 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Panel content: fades out fast on close; on open rises in behind the clip, staggered by --i. */
+.nav-item {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.15s ease, transform 0s linear 0.15s;
+}
+.nav-anchor[data-open="true"] .nav-item {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.4s cubic-bezier(0.23, 1, 0.32, 1), transform 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+  transition-delay: calc(0.12s + var(--i, 0) * 0.04s);
+}
+.nav-label {
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+.nav-link {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 30px;
+  color: var(--color-ink);
+  transition: color 160ms ease;
+}
+.nav-link[aria-current="page"] {
+  color: var(--color-accent);
+}
+/* Letter roll: each glyph carries its own copy one line below (text-shadow) and slides up. */
+.roll {
+  --lh: 1.3em;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  line-height: var(--lh);
+  white-space: pre;
+}
+.roll > span {
+  display: inline-block;
+  text-shadow: 0 var(--lh) currentColor;
+  transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  transition-delay: calc(var(--i) * 15ms);
+}
+.nav-link:hover {
+  color: var(--color-accent);
+}
+.nav-link:hover .roll > span {
+  transform: translateY(calc(-1 * var(--lh)));
+}
+
+/* The dark pill. */
+.nav-pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  padding: 0 6px 0 18px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--color-accent) 85%, white); /* lighter terracotta */
+  color: var(--color-onaccent);
+  box-shadow: 0 12px 30px -12px rgb(181 70 28 / 0.5);
+}
+.nav-toggle {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+  font-size: 15px;
+  cursor: pointer;
+}
+.nav-toggle:focus-visible {
+  outline: none;
+}
+.nav-toggle:focus-visible .nav-swap {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* Hamburger → X: the two bars meet in the middle and rotate. */
+.nav-burger {
+  position: relative;
+  width: 18px;
+  height: 10px;
+}
+.nav-burger > span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+  transition: transform 0.35s cubic-bezier(0.77, 0, 0.175, 1);
+}
+.nav-burger > span:first-child {
+  top: 0;
+}
+.nav-burger > span:last-child {
+  bottom: 0;
+}
+.nav-anchor[data-open="true"] .nav-burger > span:first-child {
+  transform: translateY(4.25px) rotate(45deg);
+}
+.nav-anchor[data-open="true"] .nav-burger > span:last-child {
+  transform: translateY(-4.25px) rotate(-45deg);
+}
+/* "Menu" rolls up and out as "Close" rolls in. */
+.nav-swap {
+  display: inline-grid;
+  overflow: hidden;
+  height: 1.4em;
+  line-height: 1.4em;
+}
+.nav-swap > span {
+  grid-area: 1 / 1;
+  transition: transform 0.35s cubic-bezier(0.77, 0, 0.175, 1);
+}
+.nav-anchor[data-open="true"] .nav-swap > span:first-child {
+  transform: translateY(-100%);
+}
+.nav-swap > span:last-child {
+  transform: translateY(100%);
+}
+.nav-anchor[data-open="true"] .nav-swap > span:last-child {
+  transform: none;
+}
+/* Reduced motion: no movement — the panel and its content just crossfade. */
+@media (prefers-reduced-motion: reduce) {
+  .nav-panel,
+  .nav-anchor[data-open="true"] .nav-panel {
     opacity: 0;
-    transform: translateY(-8px);
+    transition: opacity 0.2s ease;
+  }
+  .nav-anchor[data-open="true"] .nav-panel {
+    opacity: 1;
+  }
+  .nav-item,
+  .nav-anchor[data-open="true"] .nav-item,
+  .nav-link:hover .roll > span {
+    transform: none;
+  }
+  .nav-burger > span,
+  .nav-swap > span {
+    transition-duration: 0.01s;
   }
 }
 
@@ -336,8 +689,31 @@ html.lenis body {
 .move-btn--overlay[data-fill="on"] {
   color: var(--color-ink);
 }
-/* Reduced motion: no spatial sweep — the fill just cross-fades in. */
+/* Label roll (virugroup.com primary button): 0.75s ease-out-expo, same trigger as the fill. */
+.move-btn__roll {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  overflow: hidden;
+}
+.move-btn__roll-in {
+  position: relative;
+  display: inline-flex;
+  transition: transform 0.75s cubic-bezier(0.19, 1, 0.22, 1);
+}
+.move-btn__copy {
+  position: absolute;
+  left: 0;
+  top: 100%;
+}
+.move-btn[data-fill="on"] .move-btn__roll-in {
+  transform: translateY(-100%);
+}
+/* Reduced motion: no spatial sweep — the fill just cross-fades in, and the label stays put. */
 @media (prefers-reduced-motion: reduce) {
+  .move-btn[data-fill="on"] .move-btn__roll-in {
+    transform: none;
+  }
   .move-btn__fill {
     transform: translate(-50%, -50%) scale(1);
     opacity: 0;
@@ -348,21 +724,118 @@ html.lenis body {
   }
 }
 
-/* Why Mella: an inverted-colour duplicate layer revealed in a circle that follows the cursor. */
-.why-spotlight {
-  --x: -9999px;
-  --y: -9999px;
-  clip-path: circle(85px at var(--x) var(--y));
-  transition: clip-path 0.18s ease-out;
+/* Heading letter rise (lib/rise.ts, run on every h1–h3 by smooth-scroll.tsx; rikoutaku.work "rise"):
+   each letter sits in a mask that clips only vertically (room below for descenders) and turns from its
+   bottom-left corner. A line stays hidden until it plays. Plain text without JS or under reduced motion
+   (no data-rise, no split). */
+.rise-g-mask {
+  overflow: visible clip;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+.rise-g {
+  transform-origin: 0 100%;
+}
+[data-rise] .rise-line:not([data-on]) {
+  opacity: 0;
+}
+/* html[data-rise-js] (set in <head> when motion is allowed): headings wait hidden for their split,
+   so the text doesn't flash before the rise. If the script never gets to one, it shows after 4s.
+   Same exclusions as smooth-scroll.tsx. The page hero's CSS entrance yields to the rise. */
+[data-rise-js] [data-enter] > [data-rise] {
+  animation: none;
+}
+[data-rise-js]
+  :is(h1, h2, h3):not(
+    [data-rise],
+    header *,
+    .pt *,
+    [data-drum],
+    [data-drum] *,
+    [aria-hidden="true"],
+    [aria-hidden="true"] *,
+    .svcx-name,
+    .hww-name
+  ) {
+  animation: rise-wait 0s 4s backwards;
+}
+@keyframes rise-wait {
+  from {
+    visibility: hidden;
+  }
 }
 
-/* Hero orb is hidden only while the preloader's orb is loading/flying into place,
-   then revealed as it lands (handled by the Preloader). Visible by default (no-JS safe). */
-#hero-orb-slot {
-  transition: opacity 0.5s ease;
+/* Home splash (preloader.tsx, after ameen-abdullah.dev; their sizes are in rem = 100vw/3840).
+   Once WebGL is up, the sheet canvas paints the accent, and its swirl hole uncovers the page. */
+.pl {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--color-accent);
 }
-html.orb-loading #hero-orb-slot {
-  opacity: 0;
+.pl[data-gl] {
+  background: none;
+}
+.pl-sheet {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pl-fg {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* lit from the top left, with a soft glow, the size of their tree's crown */
+.pl-sphere {
+  width: max(64px, 6.6vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #fff 0, var(--color-onaccent) 26%, #f1c9a6 62%, #d98f62 100%);
+  box-shadow: 0 0 max(28px, 2.6vw) rgb(255 236 214 / 0.38);
+}
+.pl-pill {
+  --pl-pink: #ff95fa;
+  position: absolute;
+  bottom: max(40px, 4.17vw);
+  isolation: isolate;
+  width: 5.4em;
+  padding: 0.857em 0 0.714em;
+  border-radius: 9999px;
+  color: #fff;
+  font: 500 max(12px, 0.73vw) / 1.2 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+/* the border: a ring that fills clockwise from 9 o'clock with the count */
+.pl-pill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: max(1.5px, 0.104vw);
+  border-radius: inherit;
+  background: conic-gradient(from -90deg, var(--pl-pink) 0deg var(--pl-a, 0deg), #ffffff73 var(--pl-a, 0deg) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+.pl-pill::after {
+  content: "";
+  position: absolute;
+  top: -0.714em;
+  left: 0.714em;
+  right: 0.714em;
+  height: 1.57em;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--pl-pink) 82%, white) 0 var(--pl-p, 0%), transparent var(--pl-p, 0%) 100%);
+  filter: blur(0.857em);
+  opacity: var(--pl-glow, 0.25);
+  mix-blend-mode: screen;
+  pointer-events: none;
 }
 
 /* Hero glass object — gentle floating / rotating / glow. */
@@ -385,6 +858,88 @@ html.orb-loading #hero-orb-slot {
 @keyframes glowPulse {
   0%, 100% { opacity: 0.45; transform: scale(1); }
   50% { opacity: 0.75; transform: scale(1.07); }
+}
+
+/* CTA background (cta-rise.tsx): aurora curtains under frosted glass, and a warm glow that
+   follows the cursor. With a fine pointer the cursor leans the curtains, so the CSS wave stops. */
+.cta-curtain {
+  transform-origin: top center;
+}
+[data-follow] .cta-curtain {
+  animation: none !important;
+  opacity: 0.7;
+}
+.cta-glow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: min(620px, 55vw);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 178 128 / 0.8), rgb(232 146 106 / 0.38) 38%, transparent 68%);
+  opacity: 0;
+  visibility: hidden;
+}
+.cta-glass {
+  position: absolute;
+  inset: 0;
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+  background: linear-gradient(115deg, rgb(255 255 255 / 0.34), rgb(255 255 255 / 0.07) 38%, rgb(255 255 255 / 0) 58%, rgb(255 255 255 / 0.16));
+}
+/* the glass edge: follows the section's (animated) rounded top, not the parallaxing background */
+/* CTA word pills (cta-pills.tsx; uilora.com's pill: Figtree 18/28, tight tracking, px-8 py-3.5, 2px
+   white rim, shadow-xl), in Mella's terracotta at 600 on a slightly see-through white. Positioned by the
+   physics only: hidden until it runs (no JS, reduced motion, phones). */
+.cta-pills {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* the section clips its top (its rising edge uncovers the held content) and sides, but lets the pills
+   piled under the heading hang over its bottom edge onto the footer's cream sky: no hard cut there.
+   The 160px is SPILL in cta-pills.tsx */
+.cta-rise {
+  clip-path: inset(0 0 -160px 0);
+}
+.cta-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 14px 32px;
+  border: 2px solid rgb(255 255 255 / 0.9);
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.75);
+  color: var(--color-accent);
+  font-family: var(--font-figtree), var(--font-noto-ethiopic), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 28px;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  user-select: none;
+  box-shadow:
+    0 20px 25px -5px rgb(0 0 0 / 0.1),
+    0 8px 10px -6px rgb(0 0 0 / 0.1);
+  visibility: hidden;
+  will-change: transform;
+}
+.cta-pills[data-on] .cta-pill {
+  visibility: visible;
+}
+/* stacked over the services list (cta-rise.tsx): a hairline edge, like des.obys.agency's seasons */
+.cta-rise[data-stack] {
+  border-top: 1px solid var(--color-line);
+}
+.cta-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.85),
+    inset 0 0 140px rgb(255 255 255 / 0.22);
 }
 
 /* Aurora curtains for the CTA (transform + opacity only; blur stays static). */
@@ -411,4 +966,471 @@ html.orb-loading #hero-orb-slot {
   [data-enter] > * {
     animation: none;
   }
+}
+
+/* Page transition curtain (see page-transition.tsx). Parked off-screen and hidden between runs;
+   the panel overshoots 40px top and bottom so its edges never show while it travels. */
+.pt {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  visibility: hidden;
+  pointer-events: none;
+  color: var(--color-onaccent);
+}
+.pt-panel {
+  position: absolute;
+  inset: -40px 0;
+  background: var(--color-accent);
+}
+.pt-mask {
+  position: relative;
+  overflow: hidden;
+  padding: 0.25em 0;
+  margin: -0.25em 0;
+  font-size: max(36px, 5.729167vw);
+  line-height: 0.86;
+}
+.pt-label {
+  white-space: pre;
+  text-transform: uppercase;
+}
+.pt-serif {
+  font-family: var(--font-display);
+  font-style: italic;
+}
+.pt-sans {
+  font-family: var(--font-sans);
+  font-weight: 800;
+}
+.pt-count {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  translate: -50% 0;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.pt-count > span {
+  display: block;
+  font-size: inherit;
+}
+
+/* ---------- Home hero: pinned three.js world with three chapters (hero-scene/*) ---------- */
+.hs {
+  position: relative;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+}
+.hs-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.hs-canvas[data-ready] {
+  opacity: 1;
+}
+/* where the preloader's orb lands = where the object gathers in chapter 1 */
+.hs-slot {
+  position: absolute;
+  left: 68%;
+  top: 40%;
+  width: min(46svh, 60vw);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.hs-ch {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 0 max(20px, 5vw);
+  pointer-events: none;
+}
+.hs-ch > * {
+  pointer-events: auto;
+}
+.hs-ch-1 {
+  justify-content: flex-end;
+  padding-bottom: 11svh;
+}
+.hs-ch-2,
+.hs-ch-3 {
+  justify-content: center;
+  padding-top: 6svh;
+}
+.hs-ch-2 > *,
+.hs-ch-3 > * {
+  width: min(640px, 46vw);
+}
+.hs-ch-3 {
+  align-items: flex-end;
+}
+.hs-h {
+  max-width: 17ch;
+  font-family: var(--font-display);
+  font-size: clamp(38px, 5.2vw, 86px);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+  text-wrap: balance;
+}
+.hs-h1 {
+  max-width: 19ch;
+}
+.hs-p {
+  margin-top: 22px;
+  max-width: 40ch;
+  font-size: clamp(16px, 1.25vw, 19px);
+  line-height: 1.6;
+  color: var(--color-muted);
+}
+.hs-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+@media (max-width: 47.99rem) {
+  .hs-slot {
+    left: 50%;
+    top: 30%;
+    width: min(34svh, 60vw);
+  }
+  .hs-ch-1,
+  .hs-ch-2,
+  .hs-ch-3 {
+    justify-content: flex-end;
+    align-items: stretch;
+    padding-top: 0;
+    padding-bottom: 9svh;
+  }
+  .hs-ch-2 > *,
+  .hs-ch-3 > * {
+    width: auto;
+  }
+  .hs-h {
+    font-size: clamp(32px, 9vw, 44px);
+  }
+}
+/* ---------- About hero: four screens over a lake (about-hero/*), layouts as emotion-agency.com/about ---------- */
+.ah {
+  position: relative;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  /* the morning view, for when there is no WebGL */
+  background: linear-gradient(180deg, #a9c6dd 0%, #f4e8da 47%, #8eaab6 53%, #b7cbd3 100%);
+}
+.ah-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.ah-canvas[data-ready] {
+  opacity: 1;
+}
+.ah-ch {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 0 max(20px, 5vw);
+  color: var(--color-ink);
+  pointer-events: none;
+}
+.ah-ch > * {
+  pointer-events: auto;
+}
+/* a soft haze behind each screen's text, so it reads on any part of the view */
+.ah-ch::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--ah-haze);
+}
+.ah-ch + .ah-ch {
+  visibility: hidden; /* without JS only the first screen shows; GSAP's autoAlpha overrides */
+}
+.ah-h {
+  font-family: var(--font-display);
+  font-size: clamp(38px, 6.4vw, 104px);
+  line-height: 0.96;
+  letter-spacing: -0.01em;
+}
+.ah-l {
+  position: relative;
+  display: block;
+  white-space: nowrap;
+}
+/* indents of the stepped lines (reference, in em of the title: 2.35, 1.17, 1.04) */
+.ah-i1 {
+  padding-left: 1.17em;
+}
+.ah-i2 {
+  padding-left: 2.35em;
+}
+.ah-i3 {
+  padding-left: 1.04em;
+}
+.ah-em {
+  display: inline-block;
+  font-style: italic;
+}
+.ah-p {
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-wrap: pretty;
+}
+html[data-lang="am"] .ah-p {
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.ah-ch-1 {
+  justify-content: flex-end;
+  padding-bottom: 5svh;
+  --ah-haze: radial-gradient(56% 58% at 18% 68%, rgb(255 252 246 / 0.5), transparent 74%);
+}
+.ah-ch-1 .ah-p {
+  max-width: 24em;
+  margin-bottom: 2.4em;
+}
+.ah-ch-2 {
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 11svh;
+  padding-bottom: 4svh;
+  text-align: center;
+  --ah-haze: radial-gradient(52% 34% at 50% 20%, rgb(255 255 255 / 0.32), transparent 72%),
+    radial-gradient(30% 14% at 50% 94%, rgb(255 255 255 / 0.3), transparent 72%);
+}
+.ah-ch-2 .ah-p {
+  max-width: 26em;
+}
+.ah-ch-3 {
+  justify-content: center;
+  --ah-haze: radial-gradient(52% 62% at 20% 58%, rgb(255 249 238 / 0.64), transparent 76%);
+}
+.ah-ch-3 .ah-p,
+.ah-ch-4 .ah-p {
+  max-width: 31em;
+  margin-top: 2em;
+}
+/* the sunset: light text, a dusk shade behind it; the block sits against the right edge */
+.ah-ch-4 {
+  display: grid;
+  justify-content: end;
+  align-content: center;
+  color: var(--color-onaccent);
+  text-shadow: 0 1px 18px rgb(44 20 40 / 0.35);
+  --ah-haze: radial-gradient(46% 52% at 78% 52%, rgb(46 24 52 / 0.34), transparent 72%);
+}
+.ah-ch-4 .ah-p {
+  max-width: 34em;
+}
+@media (max-width: 47.99rem) {
+  .ah-ch-1,
+  .ah-ch-3,
+  .ah-ch-4 {
+    justify-content: flex-end;
+    padding-bottom: 8svh;
+  }
+  .ah-ch-3 {
+    --ah-haze: radial-gradient(85% 45% at 30% 80%, rgb(255 249 238 / 0.55), transparent 74%);
+  }
+  .ah-ch-4 {
+    justify-content: stretch;
+    align-content: end;
+    --ah-haze: radial-gradient(85% 45% at 30% 80%, rgb(46 24 52 / 0.38), transparent 74%);
+  }
+  .ah-l {
+    white-space: normal;
+  }
+  .ah-h {
+    font-size: clamp(32px, 9vw, 44px);
+  }
+}
+/* about hero's own lines and accents join the drum's 3D chain */
+.drum .ah-l,
+.drum .ah-em {
+  transform-style: preserve-3d;
+}
+
+/* drum "rotation" (drum.ts): 3D chain for the split heading while it moves */
+.drum .drum-line,
+.drum .drum-word {
+  transform-style: preserve-3d;
+}
+.tw-char {
+  display: inline-block; /* text-wake.ts moves each letter */
+}
+.drum .drum-char {
+  display: inline-block;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+/* site-wide cursor ink trail (cursor-wake.tsx), under the header */
+.cursor-wake {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+.cursor-wake--light {
+  mix-blend-mode: normal; /* cream trail over terracotta sections ([data-wake-invert]) */
+}
+
+/* services list (services-list.tsx): the row under the sticky line is ink, the rest at 20% */
+@media (min-width: 64rem) {
+  .svcx-name {
+    color: rgb(44 28 18 / 0.2);
+    transition-property: color;
+    transition-duration: 1.2s;
+  }
+  [data-active] > .svcx-name {
+    color: var(--color-ink);
+  }
+}
+
+/* footer (footer.tsx, footer-art.tsx): the sunset fills the top, fading out of the CTA's cream;
+   its frame covers the box anchored to the bottom, and the water deepens into the ink ground */
+.ftr-art {
+  --ftr-h: clamp(440px, 56vw, 820px);
+  position: relative;
+  height: var(--ftr-h);
+  overflow: hidden;
+  background: linear-gradient(#fff0de, #fbeede 30%); /* starts at the CTA glass edge colour: no seam */
+}
+.ftr-frame {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: max(100%, calc(var(--ftr-h) * 16 / 9));
+  aspect-ratio: 2048 / 1152;
+  translate: -50% 0;
+  mask-image: linear-gradient(to bottom, transparent, #000 18%);
+}
+.ftr-frame img {
+  max-width: none;
+}
+.ftr-shade {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 42%;
+  background: linear-gradient(to top, var(--color-ink) 22%, rgb(44 28 18 / 0.72) 58%, transparent);
+}
+.ftr-heading {
+  display: inline-block;
+  margin-bottom: 1rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid rgb(252 243 230 / 0.35);
+  color: var(--color-onaccent);
+  font-weight: 600;
+}
+
+/* next-page reveal under the footer (next-page.tsx). The space adds R px of scroll; the panel is a
+   full-screen sheet whose bottom R px hold the content, clipped and moved from JS. */
+.np-space {
+  --np-r: clamp(240px, 32svh, 320px);
+  position: relative;
+  z-index: 2;
+  height: var(--np-r);
+}
+.np {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 100lvh;
+  background: var(--color-accent);
+  color: var(--color-onaccent);
+  clip-path: inset(100% 0 0 0);
+}
+.np-inner {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: var(--np-r);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-top: 14px;
+  transition: opacity 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.np[data-fading] .np-inner {
+  opacity: 0;
+}
+.np-link {
+  margin-block: auto; /* centred in the space above the title */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.np-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 94px;
+  aspect-ratio: 1;
+}
+.np-ring-svg {
+  position: absolute;
+  inset: 0;
+  rotate: -90deg;
+  fill: none;
+  stroke-width: 1.5;
+}
+.np-track {
+  stroke: rgb(252 243 230 / 0.35);
+}
+.np-bar {
+  stroke: var(--color-onaccent);
+}
+.np-title {
+  font-family: var(--font-display);
+  font-size: clamp(48px, 6.4vw, 92px);
+  line-height: 1;
+  padding-bottom: 0.12em;
+}
+
+/* 3D footer sunset (footer-art.tsx): the canvas replaces the flat layers once its textures are in */
+.ftr-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mask-image: linear-gradient(to bottom, transparent, #000 18%);
+}
+.ftr-art[data-gl] .ftr-frame {
+  visibility: hidden;
 }

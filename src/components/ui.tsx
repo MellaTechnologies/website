@@ -1,7 +1,7 @@
 import Image from "next/image";
-import { CalendarCheck } from "lucide-react";
 import { MoveButton } from "@/components/move-button";
-import { appointmentHref, stats } from "@/lib/site";
+import { CTARise } from "@/components/cta-rise";
+import { stats } from "@/lib/site";
 import { T } from "@/lib/i18n";
 
 export const container = "mx-auto max-w-6xl px-5";
@@ -91,65 +91,27 @@ export function StatStrip() {
   );
 }
 
-/** Northern-lights aurora: waving vertical light curtains in the warm palette, glowing on a dark sky. */
-function Aurora() {
-  // Different shades of the primary terracotta.
-  const curtains = [
-    { left: "4%", w: "22%", c: "#e8926a", wave: "12s", glow: "7s", d: "0s" },
-    { left: "20%", w: "16%", c: "#b5461c", wave: "9s", glow: "6s", d: "-3s" },
-    { left: "34%", w: "26%", c: "#d0693a", wave: "14s", glow: "8s", d: "-6s" },
-    { left: "52%", w: "18%", c: "#c85a2a", wave: "10s", glow: "5s", d: "-2s" },
-    { left: "66%", w: "24%", c: "#e8926a", wave: "13s", glow: "7s", d: "-5s" },
-    { left: "82%", w: "18%", c: "#b5461c", wave: "8s", glow: "6s", d: "-1s" },
-  ];
-  return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-      <div className="absolute inset-x-0 top-0 h-2/3 bg-[radial-gradient(120%_80%_at_50%_0%,rgb(181_70_28/0.3),transparent_70%)]" />
-      {curtains.map((c, i) => (
-        <div
-          key={i}
-          className="absolute -top-[25%] h-[150%] blur-2xl will-change-transform"
-          style={{
-            left: c.left,
-            width: c.w,
-            background: `linear-gradient(to bottom, ${c.c} 0%, ${c.c}80 35%, ${c.c}00 72%)`,
-            transformOrigin: "top center",
-            animation: `auroraWave ${c.wave} ease-in-out ${c.d} infinite, auroraGlow ${c.glow} ease-in-out ${c.d} infinite`,
-          }}
-        />
-      ))}
-    </div>
-  );
-}
-
 /** Closing call-to-action band, shared across pages. */
 export function CTASection({
-  title = <T en="Ready to go from manual to digital?" am="ከእጅ ሥራ ወደ ዲጂታል ለመሸጋገር ዝግጁ ኖት?" />,
-  body = (
+  title = (
     <T
-      en="Book a free consultation at your office or ours. We'll look at your paperwork and show you what going digital would look like — no obligation."
-      am="ያነጋግሩን። የወረቀት ሥራዎን እንመለከታለን፣ ዲጂታል መሆን ምን እንደሚመስል እናሳይዎታለን።"
+      en={<>Let&apos;s build<br />a better way to work.</>}
+      am={<>የተሻለ የአሠራር መንገድ<br />እንገንባ።</>}
     />
   ),
 }: {
   title?: React.ReactNode;
-  body?: React.ReactNode;
 }) {
   return (
-    <section className="relative overflow-hidden border-t border-line bg-[#fbeede] py-24">
-      <Aurora />
-      <div className={`${container} relative max-w-2xl text-center`} data-reveal>
-        <h2 className="font-display text-[clamp(30px,4.4vw,46px)] leading-tight">{title}</h2>
-        <p className="mt-4 text-lg text-muted">{body}</p>
+    <CTARise>
+      <div className={`${container} relative max-w-5xl text-center`} data-reveal>
+        <h2 className="font-display text-[clamp(30px,6.4vw,92px)] leading-[1.02]">{title}</h2>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <MoveButton href={appointmentHref} variant="primary" showArrow={false}>
-            <CalendarCheck className="size-[1.1em]" aria-hidden /> <T en="Make an appointment" am="ቀጠሮ ይያዙ" />
-          </MoveButton>
           <MoveButton href="/contact">
             <T en="Contact us" am="ያግኙን" />
           </MoveButton>
         </div>
       </div>
-    </section>
+    </CTARise>
   );
 }

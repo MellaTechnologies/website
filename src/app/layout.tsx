@@ -1,14 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Caudex, Noto_Sans_Ethiopic, Noto_Serif_Ethiopic } from "next/font/google";
+import { Inter, Caudex, Figtree, Noto_Sans_Ethiopic, Noto_Serif_Ethiopic } from "next/font/google";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
+import { NextPage } from "@/components/next-page";
 import { SmoothScroll } from "@/components/smooth-scroll";
+import { PageTransition } from "@/components/page-transition";
+import { CursorWake } from "@/components/cursor-wake";
 import { site, solutions } from "@/lib/site";
 import { langBootScript } from "@/lib/i18n";
+
+// headings wait for their letter rise (globals.css [data-rise-js]); not under reduced motion
+const riseBootScript = `if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.setAttribute("data-rise-js","")`;
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
 const caudex = Caudex({ variable: "--font-caudex", weight: ["400", "700"], subsets: ["latin"], display: "swap" });
+// the CTA word pills only (uilora.com's face): not preloaded, the pills start well after load
+const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"], display: "swap", preload: false });
 // Ethiopic (Ge'ez) script support for the Amharic UI — variable fonts, so no weight needed.
 // Chained after Inter/Caudex in globals.css so Latin brand text keeps its original face.
 const notoEthiopic = Noto_Sans_Ethiopic({ variable: "--font-noto-ethiopic", subsets: ["ethiopic"], display: "swap" });
@@ -101,16 +109,21 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html
       lang="en"
       data-lang="en"
-      className={`${inter.variable} ${caudex.variable} ${notoEthiopic.variable} ${notoSerifEthiopic.variable}`}
+      suppressHydrationWarning
+      className={`${inter.variable} ${caudex.variable} ${figtree.variable} ${notoEthiopic.variable} ${notoSerifEthiopic.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: langBootScript }} />
+        <script dangerouslySetInnerHTML={{ __html: riseBootScript }} />
       </head>
       <body className="font-sans leading-relaxed">
         <SmoothScroll />
         <Header />
         {children}
         <Footer />
+        <NextPage />
+        <PageTransition />
+        <CursorWake />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}

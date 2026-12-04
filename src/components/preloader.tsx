@@ -1,114 +1,107 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Orb } from "./orb";
+import { gsap } from "gsap";
+import { createSplashReveal } from "./splash-reveal";
 
 // Plays once per full page load (not on in-app navigation).
 let hasPlayed = false;
 
+// "Page uncovered" signal for entrance animations (HeroIntro) that must wait for the splash.
+let revealed = false;
+const waiters: (() => void)[] = [];
+const reveal = () => {
+  revealed = true;
+  waiters.splice(0).forEach((f) => f());
+};
+export const preloaderRevealed = () => revealed;
+/** Runs cb once the preloader has uncovered the page — immediately if it already has. */
+export function onPreloaderReveal(cb: () => void) {
+  if (revealed) cb();
+  else waiters.push(cb);
+  return () => {
+    const i = waiters.indexOf(cb);
+    if (i >= 0) waiters.splice(i, 1);
+  };
+}
+
+/**
+ * Splash after ameen-abdullah.dev's loader (.reanimate/ameen/spec.md): a sphere on the accent colour
+ * and a pill counting 0→100 with its ring filling. Then the pill blurs away, the sphere follows, and
+ * a hole with swirling edges spreads out from the middle to uncover the hero (splash-reveal.ts).
+ */
 export function Preloader() {
-  const [done, setDone] = useState(false);
-  const [bgOut, setBgOut] = useState(false);
+  const [done, setDone] = useState(() => hasPlayed);
   const rootRef = useRef<HTMLDivElement>(null);
-  const orbRef = useRef<HTMLDivElement>(null);
+  const sheetRef = useRef<HTMLCanvasElement>(null);
+  const fgRef = useRef<HTMLDivElement>(null);
+  const pillRef = useRef<HTMLDivElement>(null);
+  const numRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     if (hasPlayed) {
-      setDone(true);
+      reveal();
       return;
     }
     hasPlayed = true;
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const root = document.documentElement;
-    root.style.overflow = "hidden";
-    root.classList.add("orb-loading"); // hide the hero's own orb so there's no duplicate
-    const orb = orbRef.current;
-    const slot = document.getElementById("hero-orb-slot");
+    const html = document.documentElement;
+    html.style.overflow = "hidden";
+    const root = rootRef.current!, fg = fgRef.current!, pill = pillRef.current!, num = numRef.current!;
+    const accent = getComputedStyle(html).getPropertyValue("--color-accent").trim() || "#b5461c";
+    const sheet = reduce ? null : createSplashReveal(sheetRef.current!, accent);
+    if (sheet) root.dataset.gl = ""; // the canvas paints the accent from here on
+    const blur = (px: number) => (reduce ? "blur(0px)" : `blur(${px}px)`);
+    const rem = window.innerWidth / 3840; // their rem; blur(20rem)
 
-    // Reduced motion: no flight/sweep — a short hold, then a quick gentle fade of the whole
-    // splash to reveal the page (WAAPI, so it still animates rather than being force-cut).
-    if (reduce) {
-      const tReveal = setTimeout(() => {
-        root.classList.remove("orb-loading");
-        const el = rootRef.current;
-        if (el) {
-          el.style.pointerEvents = "none";
-          el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, easing: "ease", fill: "forwards" });
-        }
-      }, 500);
-      const tEnd = setTimeout(() => {
-        setDone(true);
-        root.style.overflow = "";
-      }, 1050);
-      return () => {
-        clearTimeout(tReveal);
-        clearTimeout(tEnd);
-        root.style.overflow = "";
-        root.classList.remove("orb-loading");
-      };
+    const n = { v: 0 };
+    const paint = () => {
+      const v = Math.round(n.v);
+      num.textContent = String(v);
+      pill.style.setProperty("--pl-p", `${v}%`);
+      pill.style.setProperty("--pl-a", `${v * 3.6}deg`);
+      pill.style.setProperty("--pl-glow", Math.min(0.9, 0.25 + v / 150).toFixed(3));
+    };
+    const finish = () => {
+      sheet?.destroy();
+      setDone(true);
+      html.style.overflow = "";
+    };
+    const tl = gsap
+      .timeline()
+      .to(n, { v: 100, duration: reduce ? 0.6 : 1.4, ease: "power1.inOut", onUpdate: paint })
+      .to(pill, { opacity: 0, filter: blur(20 * rem), duration: 0.5, ease: "power2.inOut" }, "+=0.25")
+      .add(reveal)
+      .set(root, { pointerEvents: "none" });
+    if (sheet) {
+      // theirs on "enter": the loader layer blurs out (0.8s) while the hole opens (progress 0→4, 3s)
+      tl.to(fg, { opacity: 0, filter: blur(20 * rem), duration: 0.8, ease: "power2.inOut" }).add(
+        () => void sheet.play(3, gsap.parseEase("power2.inOut")).then(finish),
+        "<",
+      );
+    } else {
+      tl.to(root, { opacity: 0, filter: blur(20 * rem), duration: reduce ? 0.5 : 0.8, ease: "power2.inOut", onComplete: finish });
     }
 
-    const hold = 2000;
-    const flightMs = 1400;
-    const overlap = 200; // begin the dissolve this long before landing, for a soft handoff
-
-    // Hold on the splash, then fly the orb into the hero slot. Uses the Web Animations API,
-    // NOT a CSS transition: CSS transitions are force-zeroed under prefers-reduced-motion
-    // (which made this snap instantly), whereas WAAPI runs the motion the user asked for.
-    const t1 = setTimeout(() => {
-      setBgOut(true);
-      const rect = slot?.getBoundingClientRect();
-      if (orb && rect && rect.width > 20) {
-        const r = orb.getBoundingClientRect();
-        const scale = rect.width / r.width;
-        const dx = rect.left + rect.width / 2 - (r.left + r.width / 2);
-        const dy = rect.top + rect.height / 2 - (r.top + r.height / 2);
-        orb.animate(
-          [
-            { transform: "translate(0px, 0px) scale(1)" },
-            { transform: `translate(${dx}px, ${dy}px) scale(${scale})` },
-          ],
-          // easeInOutCubic: accelerate, cruise, decelerate — the travel is clearly seen.
-          { duration: flightMs, easing: "cubic-bezier(0.645, 0.045, 0.355, 1)", fill: "forwards" },
-        );
-      }
-    }, hold);
-
-    // Near the landing: reveal the hero orb and dissolve the loader orb out over it.
-    const tLand = setTimeout(() => {
-      root.classList.remove("orb-loading");
-      orb?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, easing: "ease", fill: "forwards" });
-    }, hold + flightMs - overlap);
-
-    const t2 = setTimeout(() => {
-      setDone(true);
-      root.style.overflow = "";
-    }, hold + flightMs + 400);
-
     return () => {
-      clearTimeout(t1);
-      clearTimeout(tLand);
-      clearTimeout(t2);
-      root.style.overflow = "";
-      root.classList.remove("orb-loading");
+      if (tl.progress() < 1) hasPlayed = false; // cut short (StrictMode's dev remount): play again
+      tl.kill();
+      sheet?.destroy();
+      html.style.overflow = "";
     };
   }, []);
 
   if (done) return null;
 
   return (
-    <div
-      ref={rootRef}
-      className={`fixed inset-0 z-[60] grid place-items-center ${bgOut ? "pointer-events-none" : ""}`}
-      aria-hidden
-    >
-      <div
-        className={`absolute inset-0 transition-opacity duration-700 ease-out ${bgOut ? "opacity-0" : "opacity-100"}`}
-        style={{ background: "linear-gradient(180deg, #ffe9cf 0%, var(--color-paper) 70%)" }}
-      />
-      <div ref={orbRef} className="relative h-80 w-80 will-change-transform">
-        <Orb />
+    <div ref={rootRef} className="pl" aria-hidden>
+      <canvas ref={sheetRef} className="pl-sheet" />
+      <div ref={fgRef} className="pl-fg">
+        <div className="pl-sphere" />
+        <div ref={pillRef} className="pl-pill">
+          <span ref={numRef}>0</span>
+        </div>
       </div>
     </div>
   );

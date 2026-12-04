@@ -6,7 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { T, type Dict } from "@/lib/i18n";
 
 /** Mella's core services. Name shows at rest; the line reveals on hover. */
-const services: { name: Dict; body: Dict }[] = [
+export const services: { name: Dict; body: Dict }[] = [
   {
     name: { en: "Software Development", am: "የሶፍትዌር ልማት" },
     body: {
@@ -76,7 +76,7 @@ export function SolutionsGrid() {
           className="svc-card group relative flex min-h-[20rem] flex-col overflow-hidden rounded-[22px] border border-line p-7"
         >
           <span className="svc-num font-display text-2xl">{String(i + 1).padStart(2, "0")}</span>
-          <p className="svc-desc mt-4 max-w-[26ch] text-[15px] leading-relaxed">
+          <p className="mt-4 max-w-[26ch] text-[15px] leading-relaxed">
             <T en={s.body.en} am={s.body.am} />
           </p>
           <h3 className="svc-name mt-auto font-display text-[clamp(22px,2.4vw,30px)] leading-tight">

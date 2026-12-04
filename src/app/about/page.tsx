@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { CTASection, PageHero, container } from "@/components/ui";
-import { site } from "@/lib/site";
+import { CTASection } from "@/components/ui";
+import { AboutHero } from "@/components/about-hero/about-hero";
 import { T } from "@/lib/i18n";
 
 export const metadata: Metadata = {
@@ -13,69 +13,70 @@ export const metadata: Metadata = {
 export default function About() {
   return (
     <main>
-      <PageHero
-        eyebrow={<T en="About us" am="ስለ እኛ" />}
-        title={<T en="A customer-first software company" am="ደንበኛን ቀዳሚ የምታደርግ የሶፍትዌር ኩባንያ" />}
-        lead={
-          <T
-            en="We believe anything done by hand can be done better digitally. So we start with your customers and your day-to-day work, and build around that."
-            am="በእጅ የሚሠራ ማንኛውም ነገር በዲጂታል በተሻለ ሊሠራ እንደሚችል እናምናለን። ስለዚህ ከደንበኞችዎና ከዕለት ተዕለት ሥራዎ እንጀምራለን፣ በዚያም ዙሪያ እንገነባለን።"
-          />
-        }
-      />
-
-      {/* Story */}
-      <section className="py-16 sm:py-20">
-        <div className={`${container} max-w-3xl`} data-reveal>
-          <h2 className="font-display text-[clamp(26px,3.5vw,38px)] leading-tight">
-            <T en="Our mission" am="ተልዕኮአችን" />
-          </h2>
-          <p className="mt-4 text-[17px] leading-relaxed text-muted">
-            <T
-              en={`${site.name} replaces the manual steps that slow businesses down — the stock book, the receipt pad, the Excel file passed around — with tools that are faster, safer and easy for your team to use.`}
-              am={`${site.name} ንግዶችን የሚያዘገዩ የእጅ ሥራ ሂደቶችን — የዕቃ መዝገብን፣ የደረሰኝ፣ የሚዘዋወረውን የኤክሴል ፋይል — ፈጣን፣ ደህንነታቸው የተጠበቀና ቡድንዎ ለመጠቀም ቀላል በሆኑ ሶፍትዌሮች ይተካል።`}
-            />
+      {/* Four screens over a lake, morning to sunset (about-hero/*; cloned from emotion-agency.com/about) */}
+      <section aria-labelledby="about-title" className="ah" data-about-hero>
+        <AboutHero />
+        <div className="ah-ch ah-ch-1" data-ch>
+          <p className="ah-p" data-ch-sub>
+            <T en="Hi. We’re Mella. And we believe work can work better." am="ሰላም። እኛ ሜላ ነን። ሥራ በተሻለ ሊሠራ እንደሚችል እናምናለን።" />
           </p>
-          <p className="mt-4 text-[17px] leading-relaxed text-muted">
+          <h1 id="about-title" className="ah-h" data-drum="lines">
             <T
-              en="We sit with you first. We learn how your business really runs, then digitize one process at a time or everything at once — whatever fits you. And we stay after launch, because a tool nobody uses helps no one."
-              am="መጀመሪያ ከእርስዎ ጋር እንቀመጣለን። ንግድዎ በትክክል እንዴት እንደሚሠራ እንማራለን፣ ከዚያም አንድ ሂደት በአንድ ጊዜ ወይም ሁሉንም በአንድ ላይ ዲጂታል እናደርጋለን — የሚስማማዎትን። ከጀመርን በኋላም እንቆያለን፣ ምክንያቱም ማንም የማይጠቀምበት መሣሪያ ማንንም አይጠቅምም።"
+              en={<><L>Familiar</L><L>doesn’t always</L><L i={2}>mean</L><L i={1}><em className="ah-em">efficient</em></L></>}
+              am={<><L>የለመድነው</L><L>ሁሉ ሁልጊዜ</L><L i={2}>ቀልጣፋ</L><L i={1}><em className="ah-em">አይደለም</em></L></>}
+            />
+          </h1>
+        </div>
+        <div className="ah-ch ah-ch-2" data-ch>
+          <h2 className="ah-h" data-drum="lines">
+            <T
+              en={<><L>First,</L><L>we understand.</L><L>Then, we build.</L></>}
+              am={<><L>መጀመሪያ</L><L>እንረዳለን።</L><L>ከዚያ እንገነባለን።</L></>}
+            />
+          </h2>
+          <p className="ah-p" data-ch-sub>
+            <T
+              en="The goal isn’t to change everything. It’s to make the important things work better."
+              am="ዓላማው ሁሉንም ነገር መቀየር አይደለም። ዋና ዋናዎቹ ነገሮች በተሻለ እንዲሠሩ ማድረግ ነው።"
             />
           </p>
         </div>
-      </section>
-
-      {/* Who we are */}
-      <section className="border-y border-line bg-sand py-16 sm:py-20">
-        <div className={`${container} grid gap-10 md:grid-cols-[1fr_2fr]`} data-reveal>
-          <h2 className="font-display text-[clamp(26px,3.5vw,38px)] leading-tight">
-            <T en="Who we are" am="እኛ ማን ነን" />
+        <div className="ah-ch ah-ch-3" data-ch>
+          <h2 className="ah-h" data-drum="lines">
+            <T
+              en={<><L>We’ve seen</L><L>what works.</L><L i={3}>And what could</L><L><em className="ah-em">work better.</em></L></>}
+              am={<><L>የሚሠራውን</L><L>አይተናል።</L><L i={3}>በተሻለ ሊሠራ</L><L><em className="ah-em">የሚችለውንም።</em></L></>}
+            />
           </h2>
-          <div className="grid gap-x-10 gap-y-6 text-[17px] leading-relaxed text-muted sm:grid-cols-2">
-
-            <p>
-              <T
-                en={`Before ${site.name}, we worked with multiple local and international companies in freelancing, contractual or long term engagements, learning how real businesses run and what actually helps them.`}
-                am={`እኛ ${site.name}ዎች ከበርካታ አገር ውስጥና ዓለም አቀፍ ኩባንያዎች ጋር በፍሪላንስ፣ በውል ወይም በረጅም ጊዜ ተሳትፎ ሠርተናል፣ እውነተኛ ንግዶች እንዴት እንደሚሠሩና በትክክል ምን እንደሚጠቅማቸውም ተምረናል።`}
-              />
-            </p>
-            <p>
-              <T
-                en="That experience shapes how we work today. We listen first, build around the way your team already works, and keep things simple enough that people actually use them."
-                am="ያ ልምድ ዛሬ የምንሠራበትን መንገድ ይቀርጻል። መጀመሪያ እናዳምጣለን፣ ቡድንዎ አስቀድሞ በሚሠራበት ዘይቤ ዙሪያ እንገነባለን፣ ነገሮችንም ሰዎች በትክክል እንዲጠቀሙባቸው በበቂ ሁኔታ ቀላል እናደርጋለን።"
-              />
-            </p>
-            <p>
-              <T
-                en="And we keep looking ahead — at new tools and better ways of working — so the systems we build stay useful long after launch."
-                am="እንዲሁም ወደፊት መመልከታችንን እንቀጥላለን — አዳዲስ ሶፍትዌሮችንና የተሻሉ የአሠራር ዘዴዎችን — ስለዚህ የምንገነባቸው ሥርዓቶች ከጀመሩ ከረጅም ጊዜ በኋላም ጠቃሚ ሆነው ይቆያሉ።"
-              />
-            </p>
-          </div>
+          <p className="ah-p" data-ch-sub>
+            <T
+              en="Our work with local and international businesses taught us one thing: great solutions start with understanding the problem, not adding more technology."
+              am="ከአገር ውስጥና ከዓለም አቀፍ ንግዶች ጋር የሠራነው ሥራ አንድ ነገር አስተምሮናል፦ ጥሩ መፍትሔ የሚጀምረው ተጨማሪ ቴክኖሎጂ በመጨመር ሳይሆን ችግሩን በመረዳት ነው።"
+            />
+          </p>
+        </div>
+        <div className="ah-ch ah-ch-4" data-ch>
+          <h2 className="ah-h" data-drum="lines">
+            <T
+              en={<><L>There’s always</L><L>a better <em className="ah-em">way.</em></L></>}
+              am={<><L>ሁልጊዜም</L><L>የተሻለ <em className="ah-em">መንገድ አለ።</em></L></>}
+            />
+          </h2>
+          <p className="ah-p" data-ch-sub>
+            <T
+              en="We keep learning, exploring new ideas, and looking for practical ways to make work easier. And we bring that curiosity into everything we build."
+              am="መማራችንን፣ አዳዲስ ሐሳቦችን መመርመራችንንና ሥራን የሚያቀሉ ተግባራዊ መንገዶችን መፈለጋችንን እንቀጥላለን። ያንንም ጉጉት በምንገነባው ሁሉ ውስጥ እናመጣለን።"
+            />
+          </p>
         </div>
       </section>
 
       <CTASection title={<T en="Let's talk about your business" am="ስለስራዎ እንነጋገር" />} />
     </main>
   );
+}
+
+/** One line of a stepped heading; i = its indent (see .ah-i*). */
+function L({ i, children }: { i?: 1 | 2 | 3; children: React.ReactNode }) {
+  return <span className={i ? `ah-l ah-i${i}` : "ah-l"}>{children}</span>;
 }

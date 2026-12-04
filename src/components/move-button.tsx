@@ -22,7 +22,8 @@ type Props = {
 
 /**
  * Pill button whose fill expands from the cursor origin (mouse/pen), or from the
- * centre for touch and keyboard focus, then fades the label to the on-accent colour.
+ * centre for touch and keyboard focus, then fades the label to the on-accent colour while the
+ * label rolls up to reveal its copy.
  * Driven by pointer/focus events (not :hover), so it never fires the action on hover
  * and works regardless of the browser's hover-media quirk. Reduced motion → opacity only.
  */
@@ -79,12 +80,24 @@ export function MoveButton({
     "aria-label": ariaLabel,
   };
 
+  const label = (
+    <>
+      {children}
+      {showArrow && <ArrowRight className="size-[1.1em]" aria-hidden="true" />}
+    </>
+  );
+  // Label roll (virugroup.com's button): the label slides up out of a clipped box while an
+  // identical copy (hidden from screen readers) rises in from below.
   const content = (
     <>
       <span className="move-btn__fill" aria-hidden="true" />
-      <span className="relative z-[1] inline-flex items-center gap-2">
-        {children}
-        {showArrow && <ArrowRight className="size-[1.1em]" aria-hidden="true" />}
+      <span className="move-btn__roll">
+        <span className="move-btn__roll-in">
+          <span className="inline-flex items-center gap-2">{label}</span>
+          <span className="move-btn__copy inline-flex items-center gap-2" aria-hidden="true">
+            {label}
+          </span>
+        </span>
       </span>
     </>
   );
