@@ -1,14 +1,23 @@
 "use client";
 
-import { LANG_STORAGE_KEY, type Lang } from "@/lib/i18n";
+import { useSyncExternalStore } from "react";
+import { DEFAULT_LANG, LANG_STORAGE_KEY, type Lang } from "@/lib/i18n";
+import { MorphingSwitch } from "./morphing-switch";
 
-/**
- * EN / አማ segmented switch. The active option is highlighted purely by CSS
- * (html[data-lang="…"]), so it is correct on first paint with no hydration
- * mismatch. Clicking flips the <html data-lang> attribute and persists it;
- * every <T> on the page reveals the matching language instantly.
- */
+// The language lives on <html data-lang> (set before paint by langBootScript); subscribe to it
+// so the switch follows it without owning a second copy of the state.
+const subscribe = (cb: () => void) => {
+  const mo = new MutationObserver(cb);
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-lang"] });
+  return () => mo.disconnect();
+};
+const getLang = () => (document.documentElement.getAttribute("data-lang") === "am" ? "am" : "en");
+
+/** EN / አማ morphing switch. Flips <html data-lang> and persists it; every <T> on the
+ *  page reveals the matching language instantly via CSS. */
 export function LangToggle({ className = "" }: { className?: string }) {
+  const lang = useSyncExternalStore<Lang>(subscribe, getLang, () => DEFAULT_LANG);
+
   const set = (l: Lang) => {
     const root = document.documentElement;
     root.setAttribute("data-lang", l);
@@ -19,14 +28,13 @@ export function LangToggle({ className = "" }: { className?: string }) {
   };
 
   return (
-    <div className={`lang-toggle ${className}`} role="group" aria-label="Language / ቋንቋ">
-      <button type="button" data-lang-btn="am" aria-label="አማርኛ" onClick={() => set("am")}>
-        አማ
-      </button>
-      <span aria-hidden className="lang-toggle__sep">/</span>
-      <button type="button" data-lang-btn="en" aria-label="English" onClick={() => set("en")}>
-        EN
-      </button>
-    </div>
+    <MorphingSwitch
+      checked={lang === "am"}
+      onCheckedChange={(am) => set(am ? "am" : "en")}
+      offLabel="EN"
+      onLabel="አማ"
+      aria-label="አማርኛ / Amharic"
+      className={`lang-switch ${className}`}
+    />
   );
 }

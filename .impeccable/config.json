@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "src/app/globals.css"
+        ],
+        "createdAt": "2026-12-03T09:03:15.377Z",
+        "reason": "user requested the business.nrg.com line-wipe reveal; the gradient is the wipe mechanism and rests on a solid colour"
+      }
+    ]
+  }
+}

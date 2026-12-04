@@ -190,7 +190,7 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
       {/* More case studies */}
       <section className="border-t border-line py-16 sm:py-20">
         <div className={container}>
-          <h2 className="font-display text-[clamp(22px,3vw,32px)] leading-tight" data-reveal>
+          <h2 className="font-display text-[clamp(22px,3vw,32px)] leading-tight">
             <T en="More work" am="ተጨማሪ ሥራዎች" />
           </h2>
           <ul className="mt-8 grid gap-6 md:grid-cols-2" data-reveal>

@@ -3,7 +3,7 @@ import { site } from "@/lib/site";
 
 export const dynamic = "force-static";
 
-const paths =["/", "/about", "/services", "/portfolio", "/contact"];
+const paths =["/", "/about", "/portfolio", "/contact"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return paths.map((path) => ({
